@@ -7,6 +7,7 @@ import {
   ShieldCheck,
   Wrench,
 } from 'lucide-react';
+import { OfflineIndicator, PWAInstallButton } from './PWAInstallButton';
 
 interface LandingPageProps {
   needsSetup: boolean;
@@ -129,6 +130,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ needsSetup, onEnterPor
                       Request Staff Access
                     </button>
                   )}
+                  <PWAInstallButton variant="dark" />
                 </div>
 
                 <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-300">
@@ -582,6 +584,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ needsSetup, onEnterPor
           </div>
         </div>
       </footer>
+      <OfflineIndicator />
     </div>
   );
 };

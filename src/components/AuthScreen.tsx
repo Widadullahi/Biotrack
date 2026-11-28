@@ -212,30 +212,35 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
   return (
     <div className="min-h-dvh w-full bg-slate-50 flex flex-col lg:flex-row">
-      {/* Left Clinical Identity Column */}
-      <div className="lg:w-5/12 bg-slate-900 text-slate-100 p-8 lg:p-14 flex flex-col justify-between">
+      {/* Left Clinical Identity Column (compact bar on mobile, full panel on desktop) */}
+      <div className="lg:w-5/12 bg-slate-900 text-slate-100 px-4 py-3.5 sm:px-6 sm:py-4 lg:p-14 flex flex-col justify-between shrink-0">
         <div>
-          <div className="flex items-center gap-3 text-teal-400">
-            <img
-              src="/src/assets/images/biotrack-logo.png"
-              alt="BioTrack CMMS logo"
-              referrerPolicy="no-referrer"
-              className="w-9 h-9 rounded-lg object-cover border border-slate-700 bg-white shrink-0"
-            />
-            <span className="font-display text-xl font-bold tracking-tight text-white">
-              BioTrack CMMS
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-3 text-teal-400">
+              <img
+                src="/src/assets/images/biotrack-logo.png"
+                alt="BioTrack CMMS logo"
+                referrerPolicy="no-referrer"
+                className="w-8 h-8 lg:w-9 lg:h-9 rounded-lg object-cover border border-slate-700 bg-white shrink-0"
+              />
+              <span className="font-display text-lg lg:text-xl font-bold tracking-tight text-white">
+                BioTrack CMMS
+              </span>
+            </div>
+            <span className="lg:hidden text-[11px] font-medium text-slate-300">
+              Hospital Staff Portal
             </span>
           </div>
 
-          <h1 className="mt-10 font-display text-3xl lg:text-4xl font-semibold tracking-tight text-white text-balance leading-tight">
+          <h1 className="hidden lg:block mt-10 font-display text-3xl lg:text-4xl font-semibold tracking-tight text-white text-balance leading-tight">
             Centralized Biomedical Inventory &amp; Real-Time Fault Tracking
           </h1>
-          <p className="mt-4 text-sm lg:text-base text-slate-300 leading-relaxed max-w-md">
+          <p className="hidden lg:block mt-4 text-sm lg:text-base text-slate-300 leading-relaxed max-w-md">
             One authoritative record for every ventilator, patient monitor, infusion pump, and imaging unit across hospital wards—with QR-driven fault reporting, nursing unit scoping, and scheduled preventive maintenance.
           </p>
         </div>
 
-        <div className="mt-10 pt-8 border-t border-slate-800 space-y-4 text-xs text-slate-400">
+        <div className="hidden lg:block mt-10 pt-8 border-t border-slate-800 space-y-4 text-xs text-slate-400">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="font-semibold text-slate-200">HOD Role Approval</p>
@@ -253,8 +258,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       </div>
 
       {/* Right Auth / Setup Form Column */}
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
-        <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-8">
+      <div className="flex-1 flex items-start sm:items-center justify-center p-4 sm:p-8 lg:p-12">
+        <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-5 sm:p-8">
           {needsSetup ? (
             <>
               <div className="flex items-center gap-2 text-teal-700 text-xs font-semibold">
