@@ -1,0 +1,10 @@
+{
+  "name": "BioTrack CMMS",
+  "description": "Centralized biomedical equipment inventory, preventive maintenance, and real-time fault tracking system for hospitals.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
