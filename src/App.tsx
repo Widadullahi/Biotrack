@@ -121,6 +121,11 @@ export default function App() {
   const [liveToast, setLiveToast] = useState<{ title: string; body: string } | null>(null);
   const [offlineDrafts, setOfflineDrafts] = useState<OfflineFaultDraft[]>(() => getOfflineFaultDrafts());
 
+  const [switchingRoleEmail, setSwitchingRoleEmail] = useState<string | null>(null);
+  const [roleSwitchPassword, setRoleSwitchPassword] = useState('biotrack2026');
+  const [roleSwitchError, setRoleSwitchError] = useState<string | null>(null);
+  const [roleSwitching, setRoleSwitching] = useState(false);
+
   const socketRef = useRef<Socket | null>(null);
 
   useEffect(() => {
@@ -464,14 +469,41 @@ export default function App() {
               {user.department_name ? ` · ${user.department_name}` : ''}
             </p>
           </div>
-          <div className="flex items-center justify-between text-[11px] text-slate-400">
+
+          <div className="space-y-1.5 pt-1">
+            <label className="block text-[10px] font-semibold text-teal-400 uppercase tracking-wider">
+              Switch Role Instantly
+            </label>
+            <select
+              value={user.email}
+              onChange={(e) => {
+                const email = e.target.value;
+                if (!email || email === user.email) return;
+                setSwitchingRoleEmail(email);
+                setRoleSwitchPassword('biotrack2026');
+                setRoleSwitchError(null);
+              }}
+              className="w-full px-2 py-1.5 text-xs bg-slate-800 border border-slate-700 text-white rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500"
+            >
+              <option value="admin@biotrack.hospital">System Admin (Adeboye)</option>
+              <option value="manager@biotrack.hospital">Biomed HOD (Engr. Adeboye)</option>
+              <option value="cno@biotrack.hospital">Chief Nursing Officer (Funke)</option>
+              <option value="lead.icu@biotrack.hospital">Lead Nurse ICU (Grace)</option>
+              <option value="tech1@biotrack.hospital">Technician Chinedu (ICU)</option>
+              <option value="tech2@biotrack.hospital">Technician Amina (Radiology)</option>
+              <option value="clinical@biotrack.hospital">Nurse Folake (ICU)</option>
+              <option value="director@biotrack.hospital">Medical Director (Bakare)</option>
+            </select>
+          </div>
+
+          <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
             <span className="inline-flex items-center gap-1.5">
               <span
                 className={`w-2 h-2 rounded-full ${
                   socketConnected ? 'bg-emerald-400' : 'bg-amber-400'
                 }`}
               />
-              <span>{socketConnected ? 'Live Sync Connected' : 'Polling Sync'}</span>
+              <span>{socketConnected ? 'Live' : 'Polling'}</span>
             </span>
             <button
               type="button"
@@ -529,11 +561,34 @@ export default function App() {
                   </button>
                 ))}
             </nav>
-            <div className="p-4 border-t border-slate-800 flex items-center justify-between text-xs">
-              <span className="truncate">{user.name}</span>
-              <button type="button" onClick={handleLogout} className="text-teal-400 font-semibold">
-                Sign Out
-              </button>
+            <div className="p-4 border-t border-slate-800 space-y-2 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="truncate text-slate-300 font-medium">{user.name}</span>
+                <button type="button" onClick={handleLogout} className="text-teal-400 font-semibold">
+                  Sign Out
+                </button>
+              </div>
+              <select
+                value={user.email}
+                onChange={(e) => {
+                  const email = e.target.value;
+                  if (!email || email === user.email) return;
+                  setSwitchingRoleEmail(email);
+                  setRoleSwitchPassword('biotrack2026');
+                  setRoleSwitchError(null);
+                  setMobileMenuOpen(false);
+                }}
+                className="w-full px-2 py-1.5 text-xs bg-slate-800 border border-slate-700 text-white rounded-lg"
+              >
+                <option value="admin@biotrack.hospital">System Admin (Adeboye)</option>
+                <option value="manager@biotrack.hospital">Biomed HOD (Engr. Adeboye)</option>
+                <option value="cno@biotrack.hospital">Chief Nursing Officer (Funke)</option>
+                <option value="lead.icu@biotrack.hospital">Lead Nurse ICU (Grace)</option>
+                <option value="tech1@biotrack.hospital">Technician Chinedu (ICU)</option>
+                <option value="tech2@biotrack.hospital">Technician Amina (Radiology)</option>
+                <option value="clinical@biotrack.hospital">Nurse Folake (ICU)</option>
+                <option value="director@biotrack.hospital">Medical Director (Bakare)</option>
+              </select>
             </div>
           </aside>
         </div>
@@ -790,6 +845,89 @@ export default function App() {
         <div className="fixed bottom-4 right-4 z-50 max-w-sm bg-slate-900 text-white rounded-xl p-4 shadow-lg border border-slate-700 no-print">
           <p className="text-xs font-semibold text-teal-300">{liveToast.title}</p>
           <p className="mt-1 text-xs text-slate-200">{liveToast.body}</p>
+        </div>
+      )}
+
+      {/* Role Switch Credential Modal */}
+      {switchingRoleEmail && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
+          <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-6 shadow-xl">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+              <h3 className="font-display text-base font-semibold text-slate-900">
+                Switch Role Authentication Required
+              </h3>
+              <button
+                type="button"
+                onClick={() => setSwitchingRoleEmail(null)}
+                className="p-1 text-slate-500 hover:text-slate-900"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="mt-3 text-xs text-slate-600">
+              Please enter the password for <strong className="font-mono text-slate-800">{switchingRoleEmail}</strong> to switch roles.
+            </p>
+
+            {roleSwitchError && (
+              <div className="mt-3 p-3 rounded-lg border border-red-200 bg-red-50 text-xs font-medium text-red-700">
+                {roleSwitchError}
+              </div>
+            )}
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setRoleSwitching(true);
+                setRoleSwitchError(null);
+                try {
+                  const res = await apiFetch<{ token: string; user: User }>('/api/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ email: switchingRoleEmail, password: roleSwitchPassword }),
+                  });
+                  setAuthToken(res.token);
+                  setToken(res.token);
+                  setUser(res.user);
+                  setActiveTab('dashboard');
+                  setSwitchingRoleEmail(null);
+                  setRoleSwitchPassword('biotrack2026');
+                  setMobileMenuOpen(false);
+                } catch (err) {
+                  setRoleSwitchError(err instanceof Error ? err.message : 'Invalid password.');
+                } finally {
+                  setRoleSwitching(false);
+                }
+              }}
+              className="mt-4 space-y-4 text-xs"
+            >
+              <div>
+                <label className="block font-medium text-slate-700 mb-1">Password (Default demo: biotrack2026)</label>
+                <input
+                  type="password"
+                  required
+                  autoFocus
+                  value={roleSwitchPassword}
+                  onChange={(e) => setRoleSwitchPassword(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600"
+                />
+              </div>
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSwitchingRoleEmail(null)}
+                  className="px-4 py-2 text-slate-700 hover:bg-slate-100 rounded-lg"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={roleSwitching}
+                  className="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white font-semibold rounded-lg"
+                >
+                  {roleSwitching ? 'Verifying...' : 'Verify & Switch Role'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 

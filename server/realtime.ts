@@ -8,6 +8,7 @@ let io: SocketIOServer | null = null;
 
 export function initRealtime(httpServer: HttpServer): SocketIOServer {
   io = new SocketIOServer(httpServer, {
+    destroyUpgrade: false,
     cors: {
       origin: (origin, cb) => cb(null, true),
       credentials: false,

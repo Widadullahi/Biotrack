@@ -180,11 +180,11 @@ export const FaultsView: React.FC<FaultsViewProps> = ({
   const f = detail?.fault;
   const isAssignedTech = user.role === 'technician' && f?.assigned_to === user.id;
   const canStartRepair =
-    (f?.status === 'Assigned' || f?.status === 'Awaiting Parts') && (isManager || isAssignedTech);
+    (f?.status === 'Reported' || f?.status === 'Assigned' || f?.status === 'Awaiting Parts') && (isManager || isAssignedTech);
   const canMarkAwaitingParts =
-    f?.status === 'In Progress' && (isManager || isAssignedTech);
+    (f?.status === 'Assigned' || f?.status === 'In Progress') && (isManager || isAssignedTech);
   const canResolve =
-    (f?.status === 'In Progress' || f?.status === 'Awaiting Parts') && (isManager || isAssignedTech);
+    (f?.status === 'Assigned' || f?.status === 'In Progress' || f?.status === 'Awaiting Parts') && (isManager || isAssignedTech);
   const canClose =
     f?.status === 'Resolved' && (isManager || f.reported_by === user.id || user.role === 'cno');
   const canReopen =

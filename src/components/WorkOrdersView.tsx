@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Play, Plus, X } from 'lucide-react';
+import { CheckCircle2, Download, Play, Plus, Search, X } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import type { Equipment, SparePart, User, WorkOrder, WorkOrderType } from '../types';
 import { FaultStatusIndicator } from './StatusBadge';
@@ -23,6 +23,7 @@ export const WorkOrdersView: React.FC<WorkOrdersViewProps> = ({
 }) => {
   const [statusFilter, setStatusFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [completingWO, setCompletingWO] = useState<WorkOrder | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
 
@@ -40,8 +41,38 @@ export const WorkOrdersView: React.FC<WorkOrdersViewProps> = ({
   const filtered = workOrders.filter((w) => {
     if (statusFilter && w.status !== statusFilter) return false;
     if (typeFilter && w.type !== typeFilter) return false;
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      const hay = `${w.id} ${w.equipment_name} ${w.asset_tag} ${w.location_path || ''} ${w.assignee_name || ''} ${w.type} ${w.status}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
     return true;
   });
+
+  const exportCSV = () => {
+    const headers = ['WO ID', 'Equipment Name', 'Asset Tag', 'Location', 'Type', 'Status', 'Assignee', 'Scheduled Date', 'Action Taken', 'Cost'];
+    const rows = filtered.map((w) => [
+      w.id,
+      `"${(w.equipment_name || '').replace(/"/g, '""')}"`,
+      `"${(w.asset_tag || '').replace(/"/g, '""')}"`,
+      `"${(w.location_path || '').replace(/"/g, '""')}"`,
+      w.type,
+      w.status,
+      `"${(w.assignee_name || '').replace(/"/g, '""')}"`,
+      w.scheduled_date,
+      `"${(w.action_taken || '').replace(/"/g, '""')}"`,
+      w.cost ?? 0,
+    ]);
+    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `biotrack_work_orders_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   const handleStart = async (wo: WorkOrder) => {
     setBusy(true);
@@ -93,8 +124,42 @@ export const WorkOrdersView: React.FC<WorkOrdersViewProps> = ({
 
   return (
     <div className="space-y-5">
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
+      <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="relative flex-1 max-w-md">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search work orders by equipment, asset tag, ID, or assignee..."
+              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={exportCSV}
+              className="px-3.5 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5 text-teal-700" />
+              <span>Export CSV</span>
+            </button>
+            {canCreate && (
+              <button
+                type="button"
+                onClick={() => setShowCreateModal(true)}
+                className="px-3.5 py-2 bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>New Work Order</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 pt-1">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -119,17 +184,6 @@ export const WorkOrdersView: React.FC<WorkOrdersViewProps> = ({
             <option value="safety">Safety Inspection</option>
           </select>
         </div>
-
-        {canCreate && (
-          <button
-            type="button"
-            onClick={() => setShowCreateModal(true)}
-            className="px-3.5 py-2 bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>New Work Order</span>
-          </button>
-        )}
       </div>
 
       {error && (

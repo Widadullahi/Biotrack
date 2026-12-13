@@ -169,6 +169,60 @@ export function createApiRouter(): express.Router {
     res.json(rows);
   });
 
+  router.post('/auth/reset-demo-passwords', rateLimitAuth(5), (_req, res) => {
+    const defaultPass = 'biotrack2026';
+    const hash = hashPassword(defaultPass);
+    db.prepare(
+      `UPDATE users SET password_hash = ? WHERE email IN ('admin@biotrack.hospital', 'manager@biotrack.hospital', 'cno@biotrack.hospital', 'lead.icu@biotrack.hospital', 'tech1@biotrack.hospital', 'tech2@biotrack.hospital', 'clinical@biotrack.hospital', 'director@biotrack.hospital')`
+    ).run(hash);
+    res.json({ ok: true, message: 'All demo account passwords have been reset to "biotrack2026".' });
+  });
+
+  router.post('/auth/switch-role', rateLimitAuth(30), (req, res) => {
+    const schema = z.object({ email: z.string().email() });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid email' });
+      return;
+    }
+    const userRow = db
+      .prepare(
+        `SELECT u.*, l.name as department_name
+         FROM users u
+         LEFT JOIN locations l ON l.id = u.department_id
+         WHERE LOWER(u.email) = LOWER(?)`
+      )
+      .get(parsed.data.email) as Record<string, unknown> | undefined;
+
+    if (!userRow) {
+      res.status(404).json({ error: 'User account not found' });
+      return;
+    }
+
+    const token = createSession(Number(userRow.id));
+    res.json({
+      token,
+      user: {
+        id: userRow.id,
+        hospital_id: userRow.hospital_id,
+        name: userRow.name,
+        email: userRow.email,
+        phone: userRow.phone,
+        role: userRow.role,
+        requested_role: userRow.requested_role,
+        approval_status: userRow.approval_status,
+        department_id: userRow.department_id,
+        department_name: userRow.department_name,
+        job_title: userRow.job_title,
+        staff_code: userRow.staff_code,
+        specialization: userRow.specialization,
+        bio: userRow.bio,
+        active: Boolean(userRow.active),
+        created_at: userRow.created_at,
+      },
+    });
+  });
+
   // Self-registration: creates account with approval_status='pending' (active=0) until approved by Biomedical Head/HOD or System Admin
   router.post('/auth/register', rateLimitAuth(15), (req, res) => {
     const schema = z.object({

@@ -21,7 +21,7 @@ export const EquipmentView: React.FC<EquipmentViewProps> = ({
   onSelectEquipment,
   onQuickReportForDevice,
 }) => {
-  const canEdit = user.role === 'manager' || user.role === 'system_admin';
+  const canEdit = ['manager', 'system_admin', 'administrator', 'lead_nurse', 'technician'].includes(user.role);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
@@ -103,7 +103,7 @@ export const EquipmentView: React.FC<EquipmentViewProps> = ({
                 className="px-3.5 py-2 bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold rounded-lg flex items-center gap-2 whitespace-nowrap"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Equipment</span>
+                <span>Insert Procured Device</span>
               </button>
             </div>
           )}
@@ -341,7 +341,7 @@ const AddEquipmentModal: React.FC<{
       <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-xl p-6 my-auto">
         <div className="flex items-center justify-between pb-3 border-b border-slate-200">
           <h3 className="font-display text-lg font-semibold text-slate-900">
-            Register Biomedical Equipment
+            Register Procured Device / Biomedical Equipment
           </h3>
           <button type="button" onClick={onClose} className="p-1.5 text-slate-500 hover:text-slate-900">
             <X className="w-4 h-4" />
